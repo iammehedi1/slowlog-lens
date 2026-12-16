@@ -146,11 +146,11 @@ Exit codes: `0` report written, `1` unreadable input (missing file, corrupt gzip
 | Golden files: terminal, Markdown, JSON, folded, HTML outputs must equal `examples/out/` | local + CI | `npm test` |
 | Rotated `.gz` + current file give the same findings as the unsplit file | local + CI | `npm test` |
 | Committed bundle and examples match the sources | CI | `npm run bundle && node scripts/render-examples.mjs && git diff --exit-code` |
-| `npx github:iammehedi1/slowlog-lens#<sha>` runs on a clean runner | CI (Node 20) | see `.github/workflows/ci.yml` |
+| `npx github:iammehedi1/slowlog-lens` runs on a clean runner with npm 10 and its output equals the golden file | CI (Node 20) | see `.github/workflows/ci.yml` |
 | Parser benchmark | local, committed in [`bench/results.json`](bench/results.json); CI runs a 50 MB version as an artifact | `npm run bench` |
 | Browser analyzer at 1440x900 and 390x844, keyboard walk, upload, error state | local and on the published Pages URL (Playwright) | see `docs/release-notes.md` |
 
-**Benchmark** (from [`bench/results.json`](bench/results.json)): 200 MB of synthetic slowlog, 75,866 entries, analysed end to end in a median of 987 ms (202.7 MB/s; 190.3 MB/s from gzip) on an Apple M4 Pro with Node 24.24. Method: wall time of the bundled CLI with `-f json`, process start to exit, median of 5 runs after a warm-up. Numbers on your hardware will differ; run `npm run bench`.
+**Benchmark** (from [`bench/results.json`](bench/results.json)): 200 MB of synthetic slowlog, 75,866 entries, analysed end to end in a median of 1,003 ms (199.5 MB/s; 190 MB/s from gzip) on an Apple M4 Pro with Node 24.24. Method: wall time of the bundled CLI with `-f json`, process start to exit, median of 5 runs after a warm-up. Numbers on your hardware will differ; run `npm run bench`.
 
 ## Compared with other tools
 
