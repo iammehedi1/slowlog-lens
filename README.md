@@ -173,10 +173,11 @@ Exit codes: `0` report written, `1` unreadable input or unwritable output (missi
 
 ## Related tools
 
-- [wp-hosting-doctor](https://github.com/iammehedi1/wp-hosting-doctor): read-only WP-CLI health checks for autoload size, object cache, cron and memory limits.
-- [nginx-wp-lint](https://github.com/iammehedi1/nginx-wp-lint): WordPress-aware nginx config linter with a location-matching simulator verified against real nginx.
-- [wp-incident-lab](https://github.com/iammehedi1/wp-incident-lab): Docker lab that reproduces a WordPress 504 from a saturated PHP-FPM pool.
-- [woocommerce-performance-case-study](https://github.com/iammehedi1/woocommerce-performance-case-study): measured performance work on a synthetic WooCommerce lab.
+- [fpm-capacity-planner](https://github.com/iammehedi1/fpm-capacity-planner): Sizes `pm.max_children` and related pool settings from memory, traffic and measured service times; use it when the slowlog shows requests waiting on an undersized pool rather than slow plugin code.
+- [wp-hosting-doctor](https://github.com/iammehedi1/wp-hosting-doctor): Read-only WP-CLI checks for PHP, OPcache, autoload, cron and Action Scheduler; run it when a slow site's cause looks like hosting configuration or autoload bloat rather than a plugin on the slowlog stack.
+- [nginx-wp-lint](https://github.com/iammehedi1/nginx-wp-lint): WordPress-aware nginx config linter and request simulator; use it when slow requests line up with nginx location, timeout or FastCGI configuration before changing the pool.
+- [wp-incident-lab](https://github.com/iammehedi1/wp-incident-lab): Docker lab that reproduces five WordPress outages, including a 504 from a saturated PHP-FPM pool; use it to practice the same incident or validate a fix under load.
+- [woocommerce-performance-case-study](https://github.com/iammehedi1/woocommerce-performance-case-study): Reproducible WooCommerce lab measuring mobile layout shift and LCP; use it when the slowlog implicates WooCommerce front-end work and you need measured before-and-after numbers.
 
 ## Development
 
