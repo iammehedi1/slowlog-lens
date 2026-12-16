@@ -1,0 +1,28 @@
+{
+  "method": "Wall time of `node dist/slowlog-lens.mjs -f json <file>` (process start to exit, output discarded), median of runs after one warm-up run. Input: seeded synthetic slowlog from scripts/gen-samples.ts --bench. MB = 1048576 bytes of uncompressed input.",
+  "date": "2026-12-16",
+  "commit": "unknown",
+  "node": "24.24.0",
+  "cpu": "Apple M4 Pro",
+  "cores": 14,
+  "memGB": 24,
+  "os": "darwin arm64",
+  "sizeMB": 200.10313415527344,
+  "entries": 75866,
+  "runsMs": [
+    987,
+    983,
+    953,
+    1004,
+    1017
+  ],
+  "medianMs": 987,
+  "mbPerSec": 202.7,
+  "entriesPerSec": 76850,
+  "gzipRunsMs": [
+    1051,
+    1095,
+    1051
+  ],
+  "gzipMbPerSec": 190.3
+}
