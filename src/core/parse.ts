@@ -109,7 +109,14 @@ export class SlowlogParser {
       if (h) {
         this.flush();
         const month = MONTHS[capitalize(h[2]!)];
-        if (!month) return this.warn('bad-timestamp', line);
+        const day = Number(h[1]);
+        const year = Number(h[3]);
+        const hour = Number(h[4]);
+        const minute = Number(h[5]);
+        const second = Number(h[6]);
+        if (!month || !validTimestamp(year, Number(month), day, hour, minute, second)) {
+          return this.warn('bad-timestamp', line);
+        }
         this.current = {
           time: `${h[3]}-${month}-${h[1]!.padStart(2, '0')}T${h[4]}:${h[5]}:${h[6]}`,
           pool: h[7]!,
@@ -152,9 +159,26 @@ export class SlowlogParser {
       code,
       source: this.source,
       line: this.lineNo,
-      text: text.length > MAX_WARNING_TEXT ? text.slice(0, MAX_WARNING_TEXT) + '...' : text,
+      text: clip(text, MAX_WARNING_TEXT) + (text.length > MAX_WARNING_TEXT ? '...' : ''),
     });
   }
+}
+
+function validTimestamp(year: number, month: number, day: number, hour: number, minute: number, second: number): boolean {
+  if (year < 1 || hour > 23 || minute > 59 || second > 59 || day < 1) return false;
+  const d = new Date(0);
+  d.setUTCFullYear(year, month, 0);
+  return day <= d.getUTCDate();
+}
+
+function clip(s: string, max: number): string {
+  if (s.length <= max) return s;
+  const end = isHighSurrogate(s.charCodeAt(max - 1)) ? max - 1 : max;
+  return s.slice(0, end);
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
 }
 
 function stripParens(fn: string): string {

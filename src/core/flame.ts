@@ -40,15 +40,24 @@ export function buildFlameTree(folded: Iterable<readonly [string, number]>): Fla
   return root;
 }
 
-function sortTree(n: FlameNode): void {
-  n.children.sort((a, b) => b.value - a.value || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-  for (const c of n.children) sortTree(c);
+function sortTree(root: FlameNode): void {
+  const compare = (a: FlameNode, b: FlameNode) => b.value - a.value || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  const stack = [root];
+  for (let n = stack.pop(); n; n = stack.pop()) {
+    n.children.sort(compare);
+    for (const c of n.children) stack.push(c);
+  }
 }
 
-export function treeDepth(n: FlameNode): number {
-  let d = 0;
-  for (const c of n.children) d = Math.max(d, treeDepth(c));
-  return d + 1;
+export function treeDepth(root: FlameNode): number {
+  let depth = 0;
+  const stack: [FlameNode, number][] = [[root, 1]];
+  for (let top = stack.pop(); top; top = stack.pop()) {
+    const [n, d] = top;
+    if (d > depth) depth = d;
+    for (const c of n.children) stack.push([c, d + 1]);
+  }
+  return depth;
 }
 
 // ---------------------------------------------------------------------------
@@ -126,14 +135,15 @@ export interface LayoutOptions {
 export function indexTree(root: FlameNode): { nodes: FlameNode[]; parent: Map<FlameNode, FlameNode> } {
   const nodes: FlameNode[] = [];
   const parent = new Map<FlameNode, FlameNode>();
-  const walk = (n: FlameNode) => {
+  const stack = [root];
+  for (let n = stack.pop(); n; n = stack.pop()) {
     nodes.push(n);
-    for (const c of n.children) {
+    for (let i = n.children.length - 1; i >= 0; i--) {
+      const c = n.children[i]!;
       parent.set(c, n);
-      walk(c);
+      stack.push(c);
     }
-  };
-  walk(root);
+  }
   return { nodes, parent };
 }
 
@@ -152,16 +162,19 @@ export function layoutFlame(root: FlameNode, opts: LayoutOptions): FlameRect[] {
     if (n !== zoom) rects.push({ id: id.get(n)!, x: 0, y: depth * rowH, w: opts.width, depth, node: n, ancestor: true });
   });
 
-  const place = (n: FlameNode, x: number, w: number, depth: number) => {
+  const stack: [FlameNode, number, number, number][] = [[zoom, 0, opts.width, chain.length - 1]];
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    const [n, x, w, depth] = next;
     rects.push({ id: id.get(n)!, x, y: depth * rowH, w, depth, node: n, ancestor: false });
+    const children: [FlameNode, number, number, number][] = [];
     let cx = x;
     for (const c of n.children) {
       const cw = (c.value / n.value) * w;
-      if (cw >= minW) place(c, cx, cw, depth + 1);
+      if (cw >= minW) children.push([c, cx, cw, depth + 1]);
       cx += cw;
     }
-  };
-  place(zoom, 0, opts.width, chain.length - 1);
+    for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]!);
+  }
   return rects;
 }
 
@@ -208,8 +221,9 @@ export function flameSvg(rects: FlameRect[], opts: SvgOptions): string {
 export function fitLabel(label: string, px: number, cw: number): string {
   const max = Math.floor(px / cw);
   if (max < 3) return '';
-  if (label.length <= max) return label;
-  return label.slice(0, max - 1) + '…';
+  const chars = Array.from(label);
+  if (chars.length <= max) return label;
+  return chars.slice(0, max - 1).join('') + '…';
 }
 
 export function ownerLabel(owner: string): string {

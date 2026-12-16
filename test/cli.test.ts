@@ -6,8 +6,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { gzipSync } from 'node:zlib';
 import { main } from '../src/node/cli.ts';
+import { feedSource } from '../src/node/read.ts';
+import { SlowlogParser, type Entry } from '../src/core/parse.ts';
 
 function sink() {
   let data = '';
@@ -62,6 +65,19 @@ test('gzip is detected by magic bytes, not by file name', async () => {
   assert.equal(JSON.parse(r.out).totals.entries, 90);
 });
 
+test('gzip magic bytes split across stream chunks are still detected', async () => {
+  const gz = gzipSync(readFileSync(LEGACY));
+  const input = Readable.from((async function* () {
+    yield gz.subarray(0, 1);
+    yield gz.subarray(1, 64);
+    yield gz.subarray(64);
+  })());
+  const entries: Entry[] = [];
+  const parser = new SlowlogParser({ entry: (e) => entries.push(e), warning: () => {} });
+  await feedSource('-', parser, 'stdin', input);
+  assert.equal(entries.length, 90);
+});
+
 test('exit codes and messages', async () => {
   assert.equal((await run('--help')).code, 0);
   assert.match((await run('--help')).out, /Exit codes/);
@@ -84,6 +100,15 @@ test('exit codes and messages', async () => {
   const empty = await run(notSlowlog);
   assert.equal(empty.code, 3);
   assert.match(empty.err, /no slowlog entries/);
+  const emptyFile = join(tmp, 'empty.log');
+  writeFileSync(emptyFile, '');
+  const blank = await run(emptyFile);
+  assert.equal(blank.code, 3);
+  assert.match(blank.err, /no slowlog entries/);
+  const badOutput = await run(STORE, '-o', join(tmp, 'missing-dir', 'report.md'));
+  assert.equal(badOutput.code, 1);
+  assert.match(badOutput.err, /no such directory/);
+  assert.doesNotMatch(badOutput.err, /\n\s+at /);
 });
 
 test('output format follows the -o extension; --pool filters; --platform none', async () => {

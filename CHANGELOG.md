@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Impossible calendar dates, clock values and year 0000 in slowlog headers are
+  rejected as `bad-timestamp` warnings instead of producing entries that crash
+  the timeline.
+- Timeline labels keep four-digit years below 100, and timelines stay within 240
+  buckets at exact boundary spans even when the range is not bucket-aligned.
+- Gzip inputs whose magic bytes arrive in separate streaming chunks are detected
+  as gzip in both the CLI and the browser analyzer.
+- Deep stacks no longer overflow the call stack when building, laying out,
+  packing, or searching flame graphs.
+- Folded-stack labels escape `;` in included paths and component ids; Markdown
+  tables escape `|` in code cells; warning and terminal clipping no longer split
+  Unicode surrogate pairs; empty Markdown reports include parser warnings.
+- Relative paths without `/` no longer lose the last character of their
+  component slug.
+- CLI output write failures return exit code 1 with a one-line error instead of
+  an uncaught stack trace; empty input returns exit code 3.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added

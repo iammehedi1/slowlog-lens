@@ -8,22 +8,28 @@ import { LineSplitter, SlowlogParser } from '../core/parse.ts';
  * from the magic bytes, not the file name, so rotated .gz files and piped
  * `zcat`-less input both work. Returns the bytes read before decompression.
  */
-export async function feedSource(path: string, parser: SlowlogParser, name = path): Promise<{ lines: number; bytes: number }> {
-  const src: Readable = path === '-' ? process.stdin : createReadStream(path, { highWaterMark: 1 << 20 });
+export async function feedSource(path: string, parser: SlowlogParser, name = path, input?: Readable): Promise<{ lines: number; bytes: number }> {
+  const src: Readable = input ?? (path === '-' ? process.stdin : createReadStream(path, { highWaterMark: 1 << 20 }));
   const it = src[Symbol.asyncIterator]() as AsyncIterator<Buffer>;
-  const first = await it.next();
+  const headChunks: Buffer[] = [];
+  let headLen = 0;
   let bytes = 0;
+  while (headLen < 2) {
+    const r = await it.next();
+    if (r.done) break;
+    if (r.value.length === 0) continue;
+    headChunks.push(r.value);
+    headLen += r.value.length;
+    bytes += r.value.length;
+  }
+  const head = headChunks.length === 0 ? undefined : headChunks.length === 1 ? headChunks[0] : Buffer.concat(headChunks);
   const raw = Readable.from((async function* () {
-    if (!first.done) {
-      bytes += first.value.length;
-      yield first.value;
-    }
+    if (head) yield head;
     for (let r = await it.next(); !r.done; r = await it.next()) {
       bytes += r.value.length;
       yield r.value;
     }
   })());
-  const head = first.done ? undefined : first.value;
   const gz = head !== undefined && head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
   const stream = gz ? raw.pipe(createGunzip()) : raw;
   if (gz) raw.on('error', (e) => stream.destroy(e));

@@ -1,5 +1,21 @@
 # Release notes
 
+## Unreleased
+
+Hardening pass over the parser, analyzer, renderers, CLI and browser reader.
+The fixes are listed in the CHANGELOG under Unreleased. The parser, analyzer,
+renderer, CLI and flame-model fixes are covered by regression tests in the
+existing test suite (43 tests now). The browser gzip chunking path and the
+iterative browser search share the fixed logic but are not covered by DOM or
+browser tests here.
+
+### Not verified
+
+- CI matrix and the `npx github:` job have not been re-run for this uncommitted
+  change.
+- Browser checks (Playwright) were not re-run; the browser gzip chunking fix was
+  verified by code inspection and the shared streaming logic, not in a browser.
+
 ## v0.1.0 (2026-12-16)
 
 **Tested commit:** `73ccd199806a23794fd3944b11f4e7b17552a814` (the release tag points at the commit that adds this file; it changes only this document).

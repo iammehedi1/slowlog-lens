@@ -64,19 +64,38 @@ export type PackedNode = [name: string, owner: number, value: number, children: 
 export function packTree(root: FlameNode): { owners: string[]; root: PackedNode } {
   const owners: string[] = [];
   const idx = new Map<string, number>();
-  const pack = (n: FlameNode): PackedNode => {
-    let i = idx.get(n.owner);
+  const intern = (owner: string): number => {
+    let i = idx.get(owner);
     if (i === undefined) {
-      i = owners.push(n.owner) - 1;
-      idx.set(n.owner, i);
+      i = owners.push(owner) - 1;
+      idx.set(owner, i);
     }
-    return [n.name, i, n.value, n.children.map(pack)];
+    return i;
   };
-  return { owners, root: pack(root) };
+  let packed: PackedNode | undefined;
+  const stack: [FlameNode, PackedNode[] | null][] = [[root, null]];
+  for (let top = stack.pop(); top; top = stack.pop()) {
+    const [n, parent] = top;
+    const node: PackedNode = [n.name, intern(n.owner), n.value, []];
+    if (parent) parent.push(node);
+    else packed = node;
+    for (let i = n.children.length - 1; i >= 0; i--) stack.push([n.children[i]!, node[3]]);
+  }
+  return { owners, root: packed! };
 }
 
 export function unpackTree(p: { owners: string[]; root: PackedNode }): FlameNode {
-  const un = (n: PackedNode): FlameNode => ({ name: n[0], owner: p.owners[n[1]]!, value: n[2], children: n[3].map(un) });
-  return un(p.root);
+  const make = (n: PackedNode): FlameNode => ({ name: n[0], owner: p.owners[n[1]]!, value: n[2], children: [] });
+  const root = make(p.root);
+  const stack: [PackedNode, FlameNode][] = [[p.root, root]];
+  for (let top = stack.pop(); top; top = stack.pop()) {
+    const [n, f] = top;
+    for (const c of n[3]) {
+      const child = make(c);
+      f.children.push(child);
+      stack.push([c, child]);
+    }
+  }
+  return root;
 }
 

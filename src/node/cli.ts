@@ -43,8 +43,8 @@ Attribution
   -v, --version          print the version
 
 Exit codes
-  0 report written   1 unreadable input   2 bad arguments
-  3 input read but no slowlog entries found
+  0 report written   1 unreadable input or unwritable output
+  2 bad arguments    3 input read but no slowlog entries found
 
 Examples
   slowlog-lens /var/log/php-fpm/www-slow.log
@@ -123,11 +123,18 @@ export async function main(argv: string[], io: IO = { stdout: process.stdout, st
   const color = !v['no-color'] && !process.env['NO_COLOR'] && !v.output && Boolean(io.stdout.isTTY);
   const out = render(a, format, { top, color, title: v.title, width: io.stdout.columns });
   if (v.output) {
-    writeFileSync(v.output, out);
+    try {
+      writeFileSync(v.output, out);
+    } catch (e) {
+      const err = e as NodeJS.ErrnoException;
+      const why = err.code === 'ENOENT' ? 'no such directory' : err.code === 'EACCES' ? 'permission denied' : err.code === 'EISDIR' ? 'is a directory' : err.message;
+      io.stderr.write(`slowlog-lens: ${v.output}: ${why}\n`);
+      return EXIT.input;
+    }
     io.stderr.write(`slowlog-lens: wrote ${v.output} (${format}, ${a.totals.entries} entries)\n`);
   } else io.stdout.write(out);
 
-  if (a.totals.entries === 0 && a.totals.lines > 0) {
+  if (a.totals.entries === 0) {
     io.stderr.write(`slowlog-lens: read ${a.totals.lines} lines but found no slowlog entries. Is this a PHP-FPM slowlog (request_slowlog_timeout)?\n`);
     return EXIT.empty;
   }

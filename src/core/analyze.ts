@@ -252,7 +252,12 @@ export class Analyzer {
     const start = toMinutes(this.first.slice(0, 16));
     const end = toMinutes(this.last.slice(0, 16));
     const span = end - start + 1;
-    const bucketMinutes = [1, 5, 10, 15, 30, 60, 180, 360, 720, 1440].find((b) => span / b <= 240) ?? 1440;
+    const allowed = [1, 5, 10, 15, 30, 60, 180, 360, 720, 1440];
+    let bucketMinutes = allowed.find((b) => {
+      const f = Math.floor(start / b) * b;
+      return Math.floor((end - f) / b) + 1 <= 240;
+    });
+    if (bucketMinutes === undefined) bucketMinutes = Math.ceil(span / 239 / 1440) * 1440;
     const first = Math.floor(start / bucketMinutes) * bucketMinutes;
     const n = Math.floor((end - first) / bucketMinutes) + 1;
     const buckets = Array.from({ length: n }, (_, i) => fromMinutes(first + i * bucketMinutes));
@@ -309,15 +314,18 @@ export function isTruncated(e: Entry): boolean {
  */
 export function frameLabel(frames: readonly import('./parse.ts').Frame[], i: number, wait: WaitClass): string {
   const f = frames[i]!;
-  let name = f.fn.replace(/;/g, ':');
+  let name = f.fn;
   if (isInclude(f.fn) && i > 0) {
     const body = frames[i - 1]!.file;
     if (body) name += ` ${componentOf(body).rel ?? basename(body)}`;
   }
   const owner = frameOwner(frames, i, wait);
-  if (owner.kind === 'core' || owner.kind === 'config') return name;
-  if (owner.kind === 'php') return `${name} [php:${wait}]`;
-  return `${name} [${owner.id}]`;
+  const label = owner.kind === 'core' || owner.kind === 'config'
+    ? name
+    : owner.kind === 'php'
+      ? `${name} [php:${wait}]`
+      : `${name} [${owner.id}]`;
+  return label.replace(/;/g, ':');
 }
 
 function basename(p: string): string {
@@ -338,7 +346,10 @@ function ratio(n: number, d: number): number {
 }
 
 function toMinutes(t: string): number {
-  return Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10), +t.slice(11, 13), +t.slice(14, 16)) / 60000;
+  const d = new Date(0);
+  d.setUTCFullYear(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10));
+  d.setUTCHours(+t.slice(11, 13), +t.slice(14, 16), 0, 0);
+  return d.getTime() / 60000;
 }
 
 function fromMinutes(m: number): string {

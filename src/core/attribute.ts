@@ -94,8 +94,9 @@ function classifyPath(p: string): Component {
     const slug = `${v[1]}/${v[2]}`;
     return { kind: 'vendor', slug, id: `vendor:${slug}`, rel: v[3] ?? '' };
   }
-  const dir = p.slice(0, p.lastIndexOf('/'));
-  const short = dir.split('/').slice(-2).join('/') || dir;
+  const slash = p.lastIndexOf('/');
+  const dir = slash === -1 ? '' : p.slice(0, slash);
+  const short = dir.split('/').slice(-2).join('/') || dir || base;
   return { kind: 'other', slug: short, id: `other:${short}`, rel: base };
 }
 

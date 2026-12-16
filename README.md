@@ -114,10 +114,10 @@ Decisions that are not obvious:
 | Blocking calls | What PHP was inside when the timeout fired, with the top call sites | Innermost frame |
 | Entry point | front-end, REST API, admin-ajax, wc-ajax, wp-cron, wp-admin, xmlrpc, login | `script_filename` plus routing frames (`rest_api_loaded`, `do_wc_ajax`) |
 | Flame graph | Where slow requests were, merged across all entries, coloured by code owner | Folded stacks (one sample per entry), icicle layout, children ordered by count |
-| Timeline | When it happened, stacked by culprit | Per minute, widening to 5/15/60 minutes for long logs (at most 240 buckets) |
+| Timeline | When it happened, stacked by culprit | Per minute, widening to 5/15/60 minutes and larger for very long logs (at most 240 buckets) |
 | Input notes | Rotated or cut files, empty entries, junk lines, truncated stacks | Parser warnings with file:line samples |
 
-Each culprit row links to an example entry (`source:line`) so you can open the raw stack.
+Each culprit path in the HTML and JSON outputs includes an example entry (`source:line`) so you can find the raw stack.
 
 ## CLI
 
@@ -134,7 +134,7 @@ slowlog-lens [options] <slowlog>...      use - for stdin; .gz is detected
       --no-color         plain terminal output (NO_COLOR is honoured too)
 ```
 
-Exit codes: `0` report written, `1` unreadable input (missing file, corrupt gzip), `2` bad arguments, `3` input read but no slowlog entries found (for example, an FPM error log passed by mistake).
+Exit codes: `0` report written, `1` unreadable input or unwritable output (missing file, corrupt gzip, output path not writable), `2` bad arguments, `3` input read but no slowlog entries found (empty input, or an FPM error log passed by mistake).
 
 ## Tests and evidence
 

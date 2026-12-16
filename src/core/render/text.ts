@@ -54,7 +54,7 @@ export function renderText(a: Analysis, o: TextOptions = {}): string {
   if (note) out.push('', ...wrap(`Note: ${note}`, width));
   if (t.warnings) {
     out.push('', `${t.warnings} line${t.warnings === 1 ? '' : 's'} skipped: ${a.warnings.byCode.map((w) => `${w.key} ${w.count}`).join(', ')}`);
-    for (const w of a.warnings.samples.slice(0, 3)) out.push(dim(`  ${w.source}:${w.line} ${w.code}: ${w.text.slice(0, width - 30)}`));
+    for (const w of a.warnings.samples.slice(0, 3)) out.push(dim(`  ${w.source}:${w.line} ${w.code}: ${w.text.slice(0, safeEnd(w.text, Math.min(w.text.length, width - 30)))}`));
   }
   return out.join('\n') + '\n';
 }
@@ -89,7 +89,19 @@ function wrap(text: string, width: number): string[] {
 function middle(s: string, max: number): string {
   if (s.length <= max) return s;
   const keep = max - 3;
-  return s.slice(0, Math.ceil(keep / 2)) + '...' + s.slice(s.length - Math.floor(keep / 2));
+  const firstEnd = safeEnd(s, Math.ceil(keep / 2));
+  const lastStart = safeStart(s, s.length - Math.floor(keep / 2));
+  return s.slice(0, firstEnd) + '...' + s.slice(lastStart);
+}
+
+function safeEnd(s: string, end: number): number {
+  const code = s.charCodeAt(end - 1);
+  return code >= 0xd800 && code <= 0xdbff ? end - 1 : end;
+}
+
+function safeStart(s: string, start: number): number {
+  const code = s.charCodeAt(start);
+  return code >= 0xdc00 && code <= 0xdfff ? start + 1 : start;
 }
 
 function clip(s: string, width: number): string {

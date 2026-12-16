@@ -34,6 +34,16 @@ function isGzip(head: Uint8Array | undefined): boolean {
   return head !== undefined && head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
 }
 
+function concatBytes(chunks: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 async function analyze(sources: Source[], title: string, note?: string): Promise<void> {
   if (busy) return;
   busy = true;
@@ -48,8 +58,16 @@ async function analyze(sources: Source[], title: string, note?: string): Promise
     for (const src of sources) {
       const raw = await src.open();
       const reader = raw.getReader();
-      const first = await reader.read();
-      const head = first.done ? undefined : first.value;
+      const initialChunks: Uint8Array[] = [];
+      let headLen = 0;
+      while (headLen < 2) {
+        const r = await reader.read();
+        if (r.done) break;
+        if (r.value.length === 0) continue;
+        initialChunks.push(r.value);
+        headLen += r.value.length;
+      }
+      const head = initialChunks.length === 0 ? undefined : initialChunks.length === 1 ? initialChunks[0]! : concatBytes(initialChunks);
       const gz = isGzip(head);
       // Re-assemble the stream after peeking at the magic bytes.
       const counted = new ReadableStream<Uint8Array>({

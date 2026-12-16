@@ -75,12 +75,13 @@ function initFlame(sec: HTMLElement, root: ParentNode): () => void {
     }
     const hit = (n: FlameNode) => n.name.toLowerCase().includes(q) || n.owner.toLowerCase().includes(q);
     let matched = 0;
-    const walk = (n: FlameNode, covered: boolean) => {
+    const stack: [FlameNode, boolean][] = [[tree, false]];
+    for (let top = stack.pop(); top; top = stack.pop()) {
+      const [n, covered] = top;
       const h = n !== tree && hit(n);
       if (h && !covered) matched += n.value;
-      for (const c of n.children) walk(c, covered || h);
-    };
-    walk(tree, false);
+      for (let i = n.children.length - 1; i >= 0; i--) stack.push([n.children[i]!, covered || h]);
+    }
     box.querySelectorAll<SVGGElement>('g.fr').forEach((el) => {
       const n = nodes[Number(el.getAttribute('data-id'))];
       el.classList.toggle('m', n !== undefined && n !== tree && hit(n));

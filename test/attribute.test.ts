@@ -27,6 +27,8 @@ test('componentOf maps paths to owners', () => {
     ['/srv/www/b.example/releases/20261201/web/wp/wp-includes/plugin.php', 'core'],
     ['/srv/www/b.example/releases/20261201/vendor/monolog/monolog/src/Logger.php', 'vendor:monolog/monolog'],
     ['/usr/share/php/Foo/Bar.php', 'other:php/Foo'],
+    ['foo.php', 'other:foo.php', 'foo.php'],
+    ['/foo.php', 'other:foo.php', 'foo.php'],
     ['C:\\inetpub\\site\\wp-content\\plugins\\acme\\a.php', 'plugin:acme'],
   ];
   for (const [path, id, rel] of cases) {

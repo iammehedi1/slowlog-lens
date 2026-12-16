@@ -90,6 +90,39 @@ test('long junk lines are clipped in warnings', () => {
   assert.equal(warnings[0]!.text.length, 163);
 });
 
+test('warning clipping does not split a surrogate pair', () => {
+  const { warnings } = parseText('x'.repeat(159) + '😀' + 'tail');
+  assert.equal(warnings[0]!.code, 'unknown-line');
+  assert.ok(warnings[0]!.text.endsWith('...'));
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(warnings[0]!.text));
+});
+
+test('impossible calendar dates and clock values are bad-timestamp warnings', () => {
+  const text = `[29-Feb-2025 10:00:00]  [pool www] pid 1
+[29-Feb-2024 10:00:00]  [pool www] pid 2
+[0x1] sleep() /x/a.php:1
+
+[16-Dec-2026 24:00:00]  [pool www] pid 3
+[31-Apr-2026 10:00:00]  [pool www] pid 4
+[01-Jan-2026 10:60:00]  [pool www] pid 5
+`;
+  const { entries, warnings } = parseText(text);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0]!.pid, 2);
+  assert.equal(entries[0]!.time, '2024-02-29T10:00:00');
+  assert.deepEqual(warnings.map((w) => [w.code, w.line]), [
+    ['bad-timestamp', 1], ['bad-timestamp', 5], ['bad-timestamp', 6], ['bad-timestamp', 7],
+  ]);
+});
+
+test('year 0000 is rejected as a bad timestamp', () => {
+  const { entries, warnings } = parseText(`[01-Jan-0000 10:00:00]  [pool www] pid 1
+[0x1] sleep() /x/a.php:1
+`);
+  assert.equal(entries.length, 0);
+  assert.deepEqual(warnings.map((w) => [w.code, w.line]), [['bad-timestamp', 1], ['orphan-line', 2]]);
+});
+
 test('LineSplitter gives the same lines for any chunking', () => {
   const text = SAMPLE + 'tail without newline';
   for (const size of [1, 2, 3, 7, 64, 4096]) {
