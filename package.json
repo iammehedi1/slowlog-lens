@@ -1,0 +1,56 @@
+{
+  "name": "slowlog-lens",
+  "version": "0.1.0",
+  "description": "WordPress-aware PHP-FPM slowlog analyzer: attributes slow requests to plugins, themes and wait types, with flame graphs.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "slowlog-lens": "dist/slowlog-lens.mjs"
+  },
+  "files": [
+    "dist/slowlog-lens.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iammehedi1/slowlog-lens.git"
+  },
+  "keywords": [
+    "php-fpm",
+    "slowlog",
+    "wordpress",
+    "woocommerce",
+    "flamegraph",
+    "performance"
+  ],
+  "scripts": {
+    "assets": "node scripts/build.mjs assets",
+    "build": "node scripts/build.mjs all",
+    "typecheck": "npm run assets && tsc -p tsconfig.json",
+    "test": "npm run assets && node --import tsx --test test/*.test.ts",
+    "samples": "npm run assets && tsx scripts/gen-samples.ts",
+    "examples": "npm run build && node scripts/render-examples.mjs",
+    "bench": "npm run build && node scripts/bench.mjs 200 5 --out bench/results.json",
+    "check": "npm run typecheck && npm test && npm run build && node scripts/render-examples.mjs && git diff --exit-code -- dist examples",
+    "bench:ci": "node scripts/bench.mjs 50 3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.11.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  },
+  "author": "iammehedi1",
+  "homepage": "https://iammehedi1.github.io/slowlog-lens/",
+  "bugs": {
+    "url": "https://github.com/iammehedi1/slowlog-lens/issues"
+  }
+}
