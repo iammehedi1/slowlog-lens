@@ -1,0 +1,31 @@
+slowlog-lens 0.1.0 | 90 slow requests | 2026-12-15 22:10 to 23:09 | 1 pool, 29 PIDs
+
+stocksync-feed (plugin) is the likely culprit in 60.0% of slow requests (54 of 90), waiting on External HTTP 100%. Most
+common path: print_stock_banner > get_feed > fetch -> wp_remote_get at includes/class-feed-client.php:54.
+
+Likely culprits  (first third-party code on the blocking path)
+CULPRIT                    REQUESTS  SHARE  WAITING ON
+stocksync-feed (plugin)          54  60.0%  External HTTP 100%
+    print_stock_banner > get_feed > fetch -> wp_remote_get  includes/class-feed-client.php:54
+harbor-events (plugin)           24  26.7%  Database 100%
+    init > register > register_post_types > maybe_flush -> flush_rewrite_rules  includes/class-post-types.php:131
+Unknown (stack truncated)        12  13.3%  Database 100%
+    get_the_block_template_html > ... -> mysqli_query
+
+Blocking calls  (innermost frame when the slowlog timeout fired)
+FUNCTION        WAITING ON     REQUESTS  SHARE  TOP CALL SITE
+curl_exec()     External HTTP        54  60.0%  wp-includes/Requests/Transport/cURL.php:162
+mysqli_query()  Database             36  40.0%  wp-includes/wp-db.php:2056
+
+Waiting on    External HTTP 60% | Database 40%
+Entry points  front-end 100%
+Pools         harbor 100%
+
+Note: 66 of 90 stacks were cut at request_slowlog_trace_depth (deepest stack: 20 frames). Blocking frames are exact; a
+culprit is only missed when third-party code sits solely in the cut-off outer frames, and those requests are counted as
+"truncated stack" instead of core. Raise request_slowlog_trace_depth (default 20) to 50 or more for WordPress.
+
+3 lines skipped: orphan-line 2, empty-entry 1
+  harbor-legacy-php74.slow.log:1 orphan-line: [0x00007f6a3be1d3a0] apply_filters() /home/clients/harbor-and-hearth.example/public_html/w
+  harbor-legacy-php74.slow.log:2 orphan-line: [0x00007f6a3be1d300] do_action() /home/clients/harbor-and-hearth.example/public_html/wp-in
+  harbor-legacy-php74.slow.log:952 empty-entry: pool harbor pid 9106

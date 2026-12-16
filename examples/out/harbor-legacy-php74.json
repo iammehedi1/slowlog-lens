@@ -1,0 +1,608 @@
+{
+  "tool": {
+    "name": "slowlog-lens",
+    "version": "0.1.0"
+  },
+  "sources": [
+    {
+      "name": "harbor-legacy-php74.slow.log",
+      "lines": 2027,
+      "entries": 90
+    }
+  ],
+  "totals": {
+    "entries": 90,
+    "frames": 1752,
+    "truncated": 66,
+    "maxDepth": 20,
+    "pids": 29,
+    "lines": 2027,
+    "warnings": 3
+  },
+  "range": {
+    "first": "2026-12-15T22:10:04",
+    "last": "2026-12-15T23:09:23"
+  },
+  "pools": [
+    {
+      "key": "harbor",
+      "count": 90
+    }
+  ],
+  "requestKinds": [
+    {
+      "key": "front-end",
+      "count": 90
+    }
+  ],
+  "waits": [
+    {
+      "key": "http",
+      "count": 54
+    },
+    {
+      "key": "db",
+      "count": 36
+    }
+  ],
+  "culprits": [
+    {
+      "id": "plugin:stocksync-feed",
+      "kind": "plugin",
+      "slug": "stocksync-feed",
+      "count": 54,
+      "share": 0.6,
+      "waits": [
+        {
+          "key": "http",
+          "count": 54
+        }
+      ],
+      "requestKinds": [
+        {
+          "key": "front-end",
+          "count": 54
+        }
+      ],
+      "via": [],
+      "sites": [
+        {
+          "path": "print_stock_banner > get_feed > fetch -> wp_remote_get",
+          "site": "includes/class-feed-client.php:54",
+          "count": 54,
+          "example": "harbor-legacy-php74.slow.log:27"
+        }
+      ],
+      "first": "2026-12-15T22:10:49",
+      "last": "2026-12-15T23:09:23"
+    },
+    {
+      "id": "plugin:harbor-events",
+      "kind": "plugin",
+      "slug": "harbor-events",
+      "count": 24,
+      "share": 0.2667,
+      "waits": [
+        {
+          "key": "db",
+          "count": 24
+        }
+      ],
+      "requestKinds": [
+        {
+          "key": "front-end",
+          "count": 24
+        }
+      ],
+      "via": [],
+      "sites": [
+        {
+          "path": "init > register > register_post_types > maybe_flush -> flush_rewrite_rules",
+          "site": "includes/class-post-types.php:131",
+          "count": 24,
+          "example": "harbor-legacy-php74.slow.log:73"
+        }
+      ],
+      "first": "2026-12-15T22:12:27",
+      "last": "2026-12-15T23:07:02"
+    },
+    {
+      "id": "truncated",
+      "kind": "other",
+      "slug": "truncated stack",
+      "count": 12,
+      "share": 0.1333,
+      "waits": [
+        {
+          "key": "db",
+          "count": 12
+        }
+      ],
+      "requestKinds": [
+        {
+          "key": "front-end",
+          "count": 12
+        }
+      ],
+      "via": [],
+      "sites": [
+        {
+          "path": "get_the_block_template_html > ... -> mysqli_query",
+          "site": "",
+          "count": 12,
+          "example": "harbor-legacy-php74.slow.log:4"
+        }
+      ],
+      "first": "2026-12-15T22:10:04",
+      "last": "2026-12-15T23:06:00"
+    }
+  ],
+  "blocking": [
+    {
+      "fn": "curl_exec",
+      "wait": "http",
+      "count": 54,
+      "share": 0.6,
+      "sites": [
+        {
+          "owner": "core",
+          "site": "wp-includes/Requests/Transport/cURL.php:162",
+          "count": 54
+        }
+      ]
+    },
+    {
+      "fn": "mysqli_query",
+      "wait": "db",
+      "count": 36,
+      "share": 0.4,
+      "sites": [
+        {
+          "owner": "core",
+          "site": "wp-includes/wp-db.php:2056",
+          "count": 36
+        }
+      ]
+    }
+  ],
+  "timeline": {
+    "bucketMinutes": 1,
+    "buckets": [
+      "2026-12-15T22:10",
+      "2026-12-15T22:11",
+      "2026-12-15T22:12",
+      "2026-12-15T22:13",
+      "2026-12-15T22:14",
+      "2026-12-15T22:15",
+      "2026-12-15T22:16",
+      "2026-12-15T22:17",
+      "2026-12-15T22:18",
+      "2026-12-15T22:19",
+      "2026-12-15T22:20",
+      "2026-12-15T22:21",
+      "2026-12-15T22:22",
+      "2026-12-15T22:23",
+      "2026-12-15T22:24",
+      "2026-12-15T22:25",
+      "2026-12-15T22:26",
+      "2026-12-15T22:27",
+      "2026-12-15T22:28",
+      "2026-12-15T22:29",
+      "2026-12-15T22:30",
+      "2026-12-15T22:31",
+      "2026-12-15T22:32",
+      "2026-12-15T22:33",
+      "2026-12-15T22:34",
+      "2026-12-15T22:35",
+      "2026-12-15T22:36",
+      "2026-12-15T22:37",
+      "2026-12-15T22:38",
+      "2026-12-15T22:39",
+      "2026-12-15T22:40",
+      "2026-12-15T22:41",
+      "2026-12-15T22:42",
+      "2026-12-15T22:43",
+      "2026-12-15T22:44",
+      "2026-12-15T22:45",
+      "2026-12-15T22:46",
+      "2026-12-15T22:47",
+      "2026-12-15T22:48",
+      "2026-12-15T22:49",
+      "2026-12-15T22:50",
+      "2026-12-15T22:51",
+      "2026-12-15T22:52",
+      "2026-12-15T22:53",
+      "2026-12-15T22:54",
+      "2026-12-15T22:55",
+      "2026-12-15T22:56",
+      "2026-12-15T22:57",
+      "2026-12-15T22:58",
+      "2026-12-15T22:59",
+      "2026-12-15T23:00",
+      "2026-12-15T23:01",
+      "2026-12-15T23:02",
+      "2026-12-15T23:03",
+      "2026-12-15T23:04",
+      "2026-12-15T23:05",
+      "2026-12-15T23:06",
+      "2026-12-15T23:07",
+      "2026-12-15T23:08",
+      "2026-12-15T23:09"
+    ],
+    "byWait": [
+      {
+        "key": "http",
+        "counts": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          2,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          0,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "key": "db",
+        "counts": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "byCulprit": [
+      {
+        "key": "plugin:stocksync-feed",
+        "counts": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          2,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          1,
+          2,
+          0,
+          0,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "key": "plugin:harbor-events",
+        "counts": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          2,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "key": "truncated",
+        "counts": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "folded": [
+    [
+      "[truncated];locate_template;load_template;require_once header.php [theme:harbor];get_template_part;locate_template;load_template;require template-parts/masthead.php [theme:harbor];wp_head;do_action;do_action;apply_filters;print_stock_banner [plugin:stocksync-feed];get_feed [plugin:stocksync-feed];fetch [plugin:stocksync-feed];wp_remote_get;get;request;request;request;curl_exec [php:http]",
+      54
+    ],
+    [
+      "require wp-blog-header.php;require_once wp-load.php;require_once wp-config.php;require_once wp-settings.php;do_action;do_action;apply_filters;init [plugin:harbor-events];register [plugin:harbor-events];register_post_types [plugin:harbor-events];maybe_flush [plugin:harbor-events];flush_rewrite_rules;flush_rules;update_option;update;query;_do_query;mysqli_query [php:db]",
+      24
+    ],
+    [
+      "[truncated];get_the_block_template_html;do_blocks;render_block;render;render;render_block;render;render;render;render_block_core_post_template;__construct;query;get_posts;update_post_caches;update_postmeta_cache;update_meta_cache;get_results;query;_do_query;mysqli_query [php:db]",
+      12
+    ]
+  ],
+  "warnings": {
+    "byCode": [
+      {
+        "key": "orphan-line",
+        "count": 2
+      },
+      {
+        "key": "empty-entry",
+        "count": 1
+      }
+    ],
+    "samples": [
+      {
+        "code": "orphan-line",
+        "source": "harbor-legacy-php74.slow.log",
+        "line": 1,
+        "text": "[0x00007f6a3be1d3a0] apply_filters() /home/clients/harbor-and-hearth.example/public_html/wp-includes/class-wp-hook.php:327"
+      },
+      {
+        "code": "orphan-line",
+        "source": "harbor-legacy-php74.slow.log",
+        "line": 2,
+        "text": "[0x00007f6a3be1d300] do_action() /home/clients/harbor-and-hearth.example/public_html/wp-includes/plugin.php:474"
+      },
+      {
+        "code": "empty-entry",
+        "source": "harbor-legacy-php74.slow.log",
+        "line": 952,
+        "text": "pool harbor pid 9106"
+      }
+    ]
+  }
+}
