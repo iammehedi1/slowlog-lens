@@ -187,7 +187,7 @@ npm run samples    # regenerate the seeded synthetic logs in examples/
 npm run bench      # 200 MB benchmark, writes bench/results.json
 ```
 
-Next: an `--since/--until` window filter, a per-PID view for stuck workers, and a hook-name map for known WordPress core line numbers.
+Next: an `--since/--until` window filter, a per-PID view for stuck workers, a hook-name map for known WordPress core line numbers, and browser checks in Safari and Firefox.
 
 ## License
 
