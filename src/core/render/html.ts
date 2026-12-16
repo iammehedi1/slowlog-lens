@@ -89,7 +89,7 @@ ${a.culprits.slice(0, top).map((c) => `<tr data-owner="${esc(c.id)}">
 <td class="num share"><span class="sh" aria-hidden="true"><span style="--w:${(c.share * 100).toFixed(1)}%"></span></span>${pct(c.share)}</td>
 <td>${esc(waitMix(c.waits, c.count, 2))}</td>
 <td class="paths">${c.sites.slice(0, 1).map(siteHtml).join('')}${c.sites.length > 1 ? `<details><summary>${c.sites.length - 1} more path${c.sites.length > 2 ? 's' : ''}</summary>${c.sites.slice(1).map(siteHtml).join('')}</details>` : ''}</td>
-<td>${esc(c.requestKinds.slice(0, 3).map((k) => `${k.key} ${pct(k.count / c.count, 0)}`).join(', '))}</td>
+<td>${c.requestKinds.slice(0, 3).map((k) => `<span class="nw">${esc(`${k.key} ${pct(k.count / c.count, 0)}`)}</span>`).join(', ')}</td>
 </tr>`).join('\n')}
 </tbody></table></div>
 ${a.culprits.length > top ? `<p class="more">${a.culprits.length - top} more culprits in the JSON output.</p>` : ''}
@@ -157,7 +157,8 @@ function verdictDetail(a: Analysis): string {
   const parts = [`${c.count} of ${a.totals.entries} slow requests, waiting on ${waitMix(c.waits, c.count, 3)}.`];
   parts.push(`Entry points: ${c.requestKinds.slice(0, 3).map((k) => `${k.key} ${pct(k.count / c.count, 0)}`).join(', ')}.`);
   if (c.via[0]) parts.push(`Reached through ${c.via[0].key}.`);
-  parts.push(c.first.slice(0, 16) === c.last.slice(0, 16) ? `Seen at ${fmtTime(c.first)}.` : `Seen from ${fmtTime(c.first)} to ${fmtTime(c.last)}.`);
+  const sameDay = c.first.slice(0, 10) === c.last.slice(0, 10);
+  parts.push(c.first.slice(0, 16) === c.last.slice(0, 16) ? `Seen at ${fmtTime(c.first)}.` : `Seen from ${fmtTime(c.first)} to ${sameDay ? c.last.slice(11, 16) : fmtTime(c.last)}.`);
   const second = a.culprits[1];
   if (second) parts.push(`Next: ${culpritName(second)} at ${pct(second.share)}.`);
   return parts.join(' ');

@@ -66,6 +66,10 @@ object-cache.php (drop-in)           85   9.1%  Object cache 100%
 ...
 ```
 
+The flame graph from the same log, coloured by who owns the code in each frame (WooCommerce orange, the shipping plugin blue, the theme green, core grey, PHP internals tan):
+
+![Flame graph of the synthetic store log in icicle layout, coloured by code owner](docs/flame-graph.png)
+
 Other formats from the same run: [HTML report](https://iammehedi1.github.io/slowlog-lens/examples/northwind-store.html) ([source](examples/out/northwind-store.html)), [Markdown](examples/out/northwind-store.md), [JSON](examples/out/northwind-store.json), [folded stacks](examples/out/northwind-store.folded). CI regenerates all of them with the bundled CLI and fails if they differ from what is committed.
 
 ## How it works
