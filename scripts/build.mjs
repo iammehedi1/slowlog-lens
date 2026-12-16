@@ -40,7 +40,7 @@ async function assets() {
 async function cli() {
   await build({
     entryPoints: ['src/node/bin.ts'], bundle: true, platform: 'node', format: 'esm', target: 'node20',
-    outfile: 'dist/slowlog-lens.mjs', banner: { js: '#!/usr/bin/env node\n// slowlog-lens: bundled build of src/. Edit the sources, then `npm run build`.' },
+    outfile: 'dist/slowlog-lens.mjs', banner: { js: '#!/usr/bin/env node\n// slowlog-lens: bundled build of src/. Edit the sources, then `npm run bundle`.' },
     legalComments: 'none',
   });
 }

@@ -27,15 +27,16 @@
     "flamegraph",
     "performance"
   ],
+  "//": "No build/prepare/install script names: npm 10 cannot run npx github: on packages that have them (GitFetcher requires Arborist).",
   "scripts": {
     "assets": "node scripts/build.mjs assets",
-    "build": "node scripts/build.mjs all",
+    "bundle": "node scripts/build.mjs all",
     "typecheck": "npm run assets && tsc -p tsconfig.json",
     "test": "npm run assets && node --import tsx --test test/*.test.ts",
     "samples": "npm run assets && tsx scripts/gen-samples.ts",
-    "examples": "npm run build && node scripts/render-examples.mjs",
-    "bench": "npm run build && node scripts/bench.mjs 200 5 --out bench/results.json",
-    "check": "npm run typecheck && npm test && npm run build && node scripts/render-examples.mjs && git diff --exit-code -- dist examples",
+    "examples": "npm run bundle && node scripts/render-examples.mjs",
+    "bench": "npm run bundle && node scripts/bench.mjs 200 5 --out bench/results.json",
+    "check": "npm run typecheck && npm test && npm run bundle && node scripts/render-examples.mjs && git diff --exit-code -- dist examples",
     "bench:ci": "node scripts/bench.mjs 50 3"
   },
   "devDependencies": {

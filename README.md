@@ -145,7 +145,7 @@ Exit codes: `0` report written, `1` unreadable input (missing file, corrupt gzip
 | Property tests (fast-check): format round trip, chunking invariance, damaged real logs, fuzzed binary input, every count sums to the entry count | local (200 runs) + CI (1000 runs) | `FC_RUNS=1000 npm test` |
 | Golden files: terminal, Markdown, JSON, folded, HTML outputs must equal `examples/out/` | local + CI | `npm test` |
 | Rotated `.gz` + current file give the same findings as the unsplit file | local + CI | `npm test` |
-| Committed bundle and examples match the sources | CI | `npm run build && node scripts/render-examples.mjs && git diff --exit-code` |
+| Committed bundle and examples match the sources | CI | `npm run bundle && node scripts/render-examples.mjs && git diff --exit-code` |
 | `npx github:iammehedi1/slowlog-lens#<sha>` runs on a clean runner | CI (Node 20) | see `.github/workflows/ci.yml` |
 | Parser benchmark | local, committed in [`bench/results.json`](bench/results.json); CI runs a 50 MB version as an artifact | `npm run bench` |
 | Browser analyzer at 1440x900 and 390x844, keyboard walk, upload, error state | local and on the published Pages URL (Playwright) | see `docs/release-notes.md` |

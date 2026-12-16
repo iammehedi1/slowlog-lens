@@ -35,7 +35,7 @@ jobs:
         env:
           FC_RUNS: '1000'
       - name: Rebuild the committed bundle and example outputs
-        run: npm run build && node scripts/render-examples.mjs
+        run: npm run bundle && node scripts/render-examples.mjs
       - name: Committed dist/ and examples/out/ match the sources
         run: git diff --exit-code -- dist examples
       - name: Parser benchmark (50 MB, not committed)

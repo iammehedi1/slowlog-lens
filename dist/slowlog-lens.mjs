@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// slowlog-lens: bundled build of src/. Edit the sources, then `npm run build`.
+// slowlog-lens: bundled build of src/. Edit the sources, then `npm run bundle`.
 
 // src/node/cli.ts
 import { writeFileSync } from "node:fs";
