@@ -1,4 +1,4 @@
-slowlog-lens 0.1.0 | 930 slow requests | 2026-12-14 09:00 to 11:59 | 2 pools, 60 PIDs
+slowlog-lens 0.1.1 | 930 slow requests | 2026-12-14 09:00 to 11:59 | 2 pools, 60 PIDs
 
 acme-shipping-rates (plugin) is the likely culprit in 39.0% of slow requests (363 of 930), waiting on External HTTP
 100%. Most common path: calculate_shipping > fetch_rates > request -> wp_remote_post at

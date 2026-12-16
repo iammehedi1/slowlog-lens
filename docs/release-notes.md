@@ -1,9 +1,9 @@
 # Release notes
 
-## Unreleased
+## v0.1.1 (2026-12-17)
 
 Hardening pass over the parser, analyzer, renderers, CLI and browser reader.
-The fixes are listed in the CHANGELOG under Unreleased. The parser, analyzer,
+The fixes are listed in the CHANGELOG under 0.1.1. The parser, analyzer,
 renderer, CLI and flame-model fixes are covered by regression tests in the
 existing test suite (43 tests now). The browser gzip chunking path and the
 iterative browser search share the fixed logic but are not covered by DOM or

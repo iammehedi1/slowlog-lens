@@ -1,6 +1,6 @@
 {
   "name": "slowlog-lens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "WordPress-aware PHP-FPM slowlog analyzer: attributes slow requests to plugins, themes and wait types, with flame graphs.",
   "license": "MIT",
   "type": "module",

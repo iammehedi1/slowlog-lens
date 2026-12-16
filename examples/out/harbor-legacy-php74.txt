@@ -1,4 +1,4 @@
-slowlog-lens 0.1.0 | 90 slow requests | 2026-12-15 22:10 to 23:09 | 1 pool, 29 PIDs
+slowlog-lens 0.1.1 | 90 slow requests | 2026-12-15 22:10 to 23:09 | 1 pool, 29 PIDs
 
 stocksync-feed (plugin) is the likely culprit in 60.0% of slow requests (54 of 90), waiting on External HTTP 100%. Most
 common path: print_stock_banner > get_feed > fetch -> wp_remote_get at includes/class-feed-client.php:54.
