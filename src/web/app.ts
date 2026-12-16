@@ -105,7 +105,7 @@ async function analyze(sources: Source[], title: string, note?: string): Promise
     const sample = analysis.warnings.samples[0];
     showError(
       'No slowlog entries found',
-      `Read ${analysis.totals.lines.toLocaleString('en-US')} lines without finding a slowlog header such as "[16-Dec-2026 10:15:32]  [pool www] pid 12345". This tool reads the pool's slowlog (request_slowlog_timeout), not the PHP error log or the FPM master log.${sample ? ` First line: ${sample.text}` : ''}`,
+      `Read ${analysis.totals.lines.toLocaleString('en-US')} line${analysis.totals.lines === 1 ? '' : 's'} without finding a slowlog header such as "[16-Dec-2026 10:15:32]  [pool www] pid 12345". This tool reads the pool's slowlog (request_slowlog_timeout), not the PHP error log or the FPM master log.${sample ? ` First line: ${sample.text}` : ''}`,
     );
     return;
   }

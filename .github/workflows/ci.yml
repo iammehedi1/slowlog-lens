@@ -57,8 +57,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '20'
-      - name: Run the CLI straight from GitHub at this commit
+      # npm 10 (Node 20/22) cannot npx a git dependency pinned to a full commit SHA
+      # ("GitFetcher requires an Arborist constructor"); branch refs work, so test the
+      # form users type, on the branch that was pushed, and compare with the goldens.
+      - name: Run the CLI straight from GitHub (npm 10, as bundled with Node 20)
         run: |
-          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" --version
-          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" examples/harbor-legacy-php74.slow.log
-          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" -f folded examples/rotated/northwind-store.slow.log.1.gz | head -3
+          spec="github:${GITHUB_REPOSITORY}#${GITHUB_REF_NAME}"
+          npm --version
+          npx --yes "$spec" --version
+          npx --yes "$spec" examples/harbor-legacy-php74.slow.log > npx-out.txt
+          diff -u examples/out/harbor-legacy-php74.txt npx-out.txt
+          npx --yes "$spec" -f folded examples/rotated/northwind-store.slow.log.1.gz | head -3

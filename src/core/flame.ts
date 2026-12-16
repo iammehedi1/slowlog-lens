@@ -62,7 +62,7 @@ export const NEUTRAL = { core: '#d9dde3', php: '#e9e2d6', other: '#c3c8cf', root
 
 export interface OwnerColor { fill: string; stroke: string; text: string }
 
-/** Light tint of a slot color so 11px labels in near-black keep >= 7:1. */
+/** Light tint of a slot color so 12px labels in near-black keep >= 7:1. */
 export function tint(hex: string, amount = 0.34): string {
   const n = parseInt(hex.slice(1), 16);
   const mix = (c: number) => Math.round(255 - (255 - c) * amount);
@@ -173,13 +173,13 @@ export interface SvgOptions {
   rowHeight?: number;
   total: number;
   color: (owner: string, name?: string) => OwnerColor;
-  /** Character width of the label font at 11px. */
+  /** Character width of the label font (IBM Plex Mono at 12px). */
   charWidth?: number;
 }
 
 export function flameSvg(rects: FlameRect[], opts: SvgOptions): string {
   const rowH = opts.rowHeight ?? 20;
-  const cw = opts.charWidth ?? 6.7;
+  const cw = opts.charWidth ?? 7.25;
   const depth = rects.reduce((d, r) => Math.max(d, r.depth), 0) + 1;
   const h = depth * rowH;
   const out: string[] = [
