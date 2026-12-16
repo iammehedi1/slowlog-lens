@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (tsc --strict)
+        run: npm run typecheck
+      - name: Unit, property, fuzz and golden tests
+        run: npm test
+        env:
+          FC_RUNS: '1000'
+      - name: Rebuild the committed bundle and example outputs
+        run: npm run build && node scripts/render-examples.mjs
+      - name: Committed dist/ and examples/out/ match the sources
+        run: git diff --exit-code -- dist examples
+      - name: Parser benchmark (50 MB, not committed)
+        if: matrix.node == '22'
+        run: node scripts/bench.mjs 50 3 --out bench-ci/results.json
+      - if: matrix.node == '22'
+        uses: actions/upload-artifact@v7
+        with:
+          name: bench-ci
+          path: bench-ci/results.json
+
+  npx:
+    name: npx github:iammehedi1/slowlog-lens
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - name: Run the CLI straight from GitHub at this commit
+        run: |
+          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" --version
+          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" examples/harbor-legacy-php74.slow.log
+          npx --yes "github:${GITHUB_REPOSITORY}#${GITHUB_SHA}" -f folded examples/rotated/northwind-store.slow.log.1.gz | head -3
